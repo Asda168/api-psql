@@ -1,0 +1,21 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\{
+    AuthUserController,
+    ProductController,
+};
+
+
+Route::post('/login', [AuthUserController::class, 'login']);
+
+// Authenticated routes
+Route::middleware('auth:sanctum')->group(function () {
+
+    Route::prefix('products')->group(function () {
+        Route::get('/list', [ProductController::class, 'list']);
+        Route::post('/create', [ProductController::class, 'create']);
+    });
+
+});
