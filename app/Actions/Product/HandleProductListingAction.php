@@ -2,36 +2,42 @@
 
 namespace App\Actions\Product;
 
-use App\Models\Product; 
+use App\Models\Product;
 use App\Http\Resources\Product\ProductListingResources;
+use Illuminate\Http\Request;
 
 class HandleProductListingAction
 {
-    public function execute($params)
+    public function execute(array $params, Request $request): array
     {
-        $item = $this->getItem($params);
+        $item = $this->getItem($params, $request);
 
         return [
-            "list" => $item["list"],
-            "total" => $item["total"],
+            'list'  => $item['list'],
+            'total' => $item['total'],
         ];
     }
 
-    private function getItem($params)
+    private function getItem(array $params, Request $request): array
     {
-        $item = Product::query()
-        ->select($this->getColumn())
-        ->with($this->getRelationships())
-        ->whereActive()
-        ->sortLimitTotal($params);
+        $query = Product::query()
+            ->select($this->getColumns())
+            ->with($this->getRelationships())
+            ->whereActive();
+
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        $item = $query->sortLimitTotal($params);
 
         return [
-            'list' => ProductListingResources::collection($item['list']),
-            'total' => $item['total']
+            'list'  => ProductListingResources::collection($item['list']),
+            'total' => $item['total'],
         ];
     }
 
-    private function getColumn()
+    private function getColumns(): array
     {
         return [
             'id',
@@ -43,17 +49,17 @@ class HandleProductListingAction
             'is_active',
             'created_at',
             'updated_at',
-            'category_id'
+            'category_id',
         ];
     }
 
-    private function getRelationships()
+    private function getRelationships(): array
     {
         return [
             'user:id,name,email',
             'media:id,url',
             'category:id,page_type_id,name',
-            'category.pageType:id,name'
+            'category.pageType:id,name',
         ];
     }
 }

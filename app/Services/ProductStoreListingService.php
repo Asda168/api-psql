@@ -30,7 +30,6 @@ class ProductStoreListingService
 
         } catch (\Throwable $e) {
             report($e);
-
             return [
                 'sections' => [],
             ];
@@ -45,28 +44,52 @@ class ProductStoreListingService
     ): array {
         $sections = [];
 
-        $items = $this->itemAction->execute($params, $request);
-
         if (! $isFilteredCategory) {
-            $sections[] = [
-                'section_type' => 'categories',
-                'list'         => $categoryResponse['list'],
-                'total'        => $categoryResponse['total'],
-            ];
-        }
+            foreach ($categoryResponse['list'] as $category) {
+                $categoryParams              = $params;
+                $categoryParams['category_id'] = $category->id;
 
-        foreach ($items as $data) {
-            if (! is_array($data)) {
-                continue;
+                $categoryRequest = $this->buildCategoryRequest($request, [
+                    'category_id'  => $category->id,
+                    'page_type_id' => $request->page_type_id,
+                ]);
+
+                $items = $this->itemAction->execute($categoryParams, $categoryRequest);
+
+                if ($items['total'] === 0) {
+                    continue;
+                }
+
+                $sections[] = [
+                    'section_type' => $category->name,
+                    'list'         => $items['list'],
+                    'total'        => $items['total'],
+                ];
             }
+        } else {
+            $items        = $this->itemAction->execute($params, $request);
+            $categoryName = $items['list']->first()?->category?->name ?? 'products';
 
             $sections[] = [
-                'section_type' => $data['section_type'],
-                'list'         => $data['list'] ?? [],
-                'total'        => $data['total'] ?? 0,
+                'section_type' => $categoryName,
+                'list'         => $items['list'],
+                'total'        => $items['total'],
             ];
         }
 
         return $sections;
+    }
+
+    private function buildCategoryRequest(Request $request, array $merge): Request
+    {
+        $newRequest = Request::create(
+            $request->getPathInfo(),
+            $request->getMethod(),
+            array_merge($request->all(), $merge),
+        );
+
+        $newRequest->headers->replace($request->headers->all());
+
+        return $newRequest;
     }
 }
