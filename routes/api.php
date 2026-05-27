@@ -1,10 +1,11 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\{
     AuthUserController,
     ProductController,
+    StoreController,
+    CategoryController
 };
 
 
@@ -20,4 +21,11 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/delete/{id}', [ProductController::class, 'delete']);
     });
 
+    Route::prefix('stores')->group(function () {
+        Route::get('/list', [StoreController::class, 'list']);
+    });
+
+    Route::prefix('categories')->group(function () {
+        Route::get('/list', [CategoryController::class, 'list']);
+    });
 });

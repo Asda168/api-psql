@@ -3,9 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Http\Traits\ListingTrait;
+use App\Http\Traits\WhenTrait;
 
 class Category extends Model
 {
+    use ListingTrait;
+    use WhenTrait;
+
     protected $fillable = [
         'name',
         'media_id',
