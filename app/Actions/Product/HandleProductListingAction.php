@@ -30,6 +30,7 @@ class HandleProductListingAction
             'total' => $item['total']
         ];
     }
+
     private function getColumn()
     {
         return [
@@ -41,14 +42,18 @@ class HandleProductListingAction
             'unit_price',
             'is_active',
             'created_at',
-            'updated_at'
+            'updated_at',
+            'category_id'
         ];
     }
+
     private function getRelationships()
     {
         return [
             'user:id,name,email',
-            'media:id,url'
+            'media:id,url',
+            'category:id,page_type_id,name',
+            'category.pageType:id,name'
         ];
     }
 }

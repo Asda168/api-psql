@@ -16,6 +16,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::prefix('products')->group(function () {
         Route::get('/list', [ProductController::class, 'list']);
         Route::post('/create', [ProductController::class, 'create']);
+        Route::post('/update/{id}', [ProductController::class, 'update']);
+        Route::post('/delete/{id}', [ProductController::class, 'delete']);
     });
 
 });

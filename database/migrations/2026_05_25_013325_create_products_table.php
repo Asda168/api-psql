@@ -12,6 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->index()->nullable();
             $table->foreignId('media_id')->index()->nullable();
+            $table->foreignId('category_id')->index()->nullable();
             $table->string('name');
             $table->text('description')->nullable();
             $table->decimal('unit_price', 10, 2)->default(0);
